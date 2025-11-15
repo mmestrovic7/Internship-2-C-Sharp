@@ -48,7 +48,7 @@ namespace Internship_2_C_Sharp
                 if (int.TryParse(Console.ReadLine(), out intInput) && intInput >= 0)
                     return intInput;
 
-                Console.WriteLine("Neispravan unos, unesi pozitivan broj: ");
+                Console.Write("Neispravan unos, unesi pozitivan broj: ");
             }
         }
 
@@ -60,7 +60,18 @@ namespace Internship_2_C_Sharp
                 if (int.TryParse(Console.ReadLine(), out intInput) && intInput >= min && intInput <= max)
                     return intInput;
 
-                Console.WriteLine($"Neispravan unos, unesi broj {min}-{max}: ");
+                Console.Write($"Neispravan unos, unesi broj {min}-{max}: ");
+            }
+        }
+        static double validDoubleInput()
+        {
+            double doubleInput;
+            while (true)
+            {
+                if (double.TryParse(Console.ReadLine(), out doubleInput) && doubleInput > 0)
+                    return doubleInput;
+
+                Console.Write("Neispravan unos, unesi pozitivan decimalan broj: ");
             }
         }
         static DateTime validDateInput()
@@ -72,17 +83,17 @@ namespace Internship_2_C_Sharp
                 {
                     if (dateInput.Year > 2025)
                     {
-                        Console.WriteLine("Godina ne može biti veća od 2025! Unesi ponovo: ");
+                        Console.Write("Godina ne može biti veća od 2025! Unesi ponovo: ");
                         continue;
                     }
                     if (dateInput > DateTime.Today)
                     {
-                        Console.WriteLine("Datum ne može biti u budućnosti! Unesi ponovo: ");
+                        Console.Write("Datum ne može biti u budućnosti! Unesi ponovo: ");
                         continue;
                     }
                     return dateInput;
                 }
-                Console.WriteLine("Neispravan format datuma! Unesi ponovo (YYYY-MM-DD): ");
+                Console.Write("Neispravan format datuma! Unesi ponovo (YYYY-MM-DD): ");
             }
         }
 
@@ -413,15 +424,65 @@ namespace Internship_2_C_Sharp
         {
             while (true)
             {
-                var choice = validIntegerInput(0, 0);
+                Console.Clear();
+                Console.WriteLine("PUTOVANJA");
+                Console.WriteLine("1 - Unos novog putovanja");
+                Console.WriteLine("2 - Brisanje putovanja");
+                Console.WriteLine("3 - Uređivanje postojećeg putovanja");
+                Console.WriteLine("4 - Pregled svih putovanja");
+                Console.WriteLine("5 - Izvještaji i analize");
+                Console.WriteLine("0 - Povratak na glavni izbornik");
+                Console.Write("\nOdabir: ");
+
+                var choice = validIntegerInput(0, 5);
 
                 switch (choice)
                 {
+                    case 1:
+                        createTrip();
+                        break;
+                    case 2:
+                       //deleteTripMenu();
+                        break;
+                    case 3:
+                        //editTrip();
+                        break;
+                    case 4:
+                        //printTripsMenu();
+                        break;
+                    case 5:
+                        //reportsMenu();
+                        break;
                     case 0:
-                        Console.WriteLine("\nHvala na korištenju aplikacije!");
                         return;
                 }
             }
+        }
+
+        static void createTrip()
+        {
+            Console.Clear();
+            Console.WriteLine("UNOS NOVOG PUTOVANJA");
+            printUsers();
+
+            Console.Write("\nUnesite ID korisnika: ");
+            var userId = getUserIdFromList();
+
+            Console.Write("Unesite datum (YYYY-MM-DD): ");
+            var tripDate = validDateInput();
+
+            Console.Write("Unesite kilometražu: ");
+            var kilometers = validDoubleInput();
+
+            Console.Write("Unesite potrošeno gorivo (L): ");
+            var fuelLiters = validDoubleInput();
+
+            Console.Write("Unesite cijenu po litri: ");
+            var pricePerLiter = validDoubleInput();
+
+            addTrip(userId, tripDate, kilometers, fuelLiters, pricePerLiter);
+            Console.WriteLine("\nPutovanje uspješno dodano!");
+            waitForAnyKey();
         }
     }
 }
