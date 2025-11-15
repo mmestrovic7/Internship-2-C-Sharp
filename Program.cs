@@ -457,7 +457,7 @@ namespace Internship_2_C_Sharp
                         deleteTripMenu();
                         break;
                     case 3:
-                        //editTrip();
+                        editTrip();
                         break;
                     case 4:
                         //printTripsMenu();
@@ -603,14 +603,59 @@ namespace Internship_2_C_Sharp
             }
             waitForAnyKey();
         }
+         static void editTrip()
+        {
+            printTrips();
+            Console.Write("\nUnesite ID putovanja: ");
+            var tripId = getTripIdFromList();
+
+            if (!confirmAction("Jeste li sigurni da želite urediti ovo putovanje?"))
+            {
+                Console.WriteLine("\nUređivanje otkazano.");
+                waitForAnyKey();
+                return;
+            }
+
+            var trip = trips[tripId];
+            var userId = trip.Item1;
+            var tripDate = trip.Item2;
+            var kilometers = trip.Item3;
+            var fuelLiters = trip.Item4;
+            var pricePerLiter = trip.Item5;
+            Console.WriteLine("\nU slučaju neispravnog unosa originalni podaci će ostati nepromjenjeni!\n");
+
+            Console.Write($"\nUnesite novi datum (trenutno: {tripDate:yyyy-MM-dd}, Enter za preskok): ");
+            var dateInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(dateInput) && DateTime.TryParse(dateInput, out DateTime newDate))
+                if (newDate.Year <= 2025 && newDate <= DateTime.Today)
+                    tripDate = newDate;
+
+            Console.Write($"Unesite novu kilometražu (trenutno: {kilometers}, Enter za preskok): ");
+            var kmInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(kmInput) && double.TryParse(kmInput, out double newKm) && newKm > 0)
+                kilometers = newKm;
+
+            Console.Write($"Unesite novo gorivo (trenutno: {fuelLiters}, Enter za preskok): ");
+            var fuelInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(fuelInput) && double.TryParse(fuelInput, out double newFuel) && newFuel > 0)
+                fuelLiters = newFuel;
+
+            Console.Write($"Unesite novu cijenu (trenutno: {pricePerLiter}, Enter za preskok): ");
+            var priceInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(priceInput) && double.TryParse(priceInput, out double newPrice) && newPrice > 0)
+                pricePerLiter = newPrice;
+
+            var totalCost = fuelLiters * pricePerLiter;
+            trips[tripId] = new Tuple<int, DateTime, double, double, double, double>(userId, tripDate, kilometers, fuelLiters, pricePerLiter, totalCost);
+            Console.WriteLine("\nPutovanje uspješno uređeno!");
+            waitForAnyKey();
+        }
         static void printTrips()
         {
             Console.WriteLine();
-            Console.WriteLine("ID - Datum, kilometraža i trošak:");
+            Console.WriteLine("ID - Datum, kilometraža, gorivo, cijena, trošak:");
             foreach (var trip in trips)
-            {
-                Console.WriteLine($"{trip.Key} - {trip.Value.Item2:yyyy-MM-dd}, {trip.Value.Item3}km, {trip.Value.Item6:F2} EUR");
-            }
+                Console.WriteLine($"{trip.Key} - {trip.Value.Item2:yyyy-MM-dd}, {trip.Value.Item3}km, {trip.Value.Item4:F2}L, {trip.Value.Item5:F2} EUR, {trip.Value.Item6:F2} EUR");
         }
     }
 }
