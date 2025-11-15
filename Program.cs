@@ -460,7 +460,7 @@ namespace Internship_2_C_Sharp
                         editTrip();
                         break;
                     case 4:
-                        //printTripsMenu();
+                        printTripsMenu();
                         break;
                     case 5:
                         //reportsMenu();
@@ -524,7 +524,7 @@ namespace Internship_2_C_Sharp
 
         static void deleteTripById()
         {
-            printTrips();
+            printTripsBasic();
             Console.Write("\nUnesite ID putovanja: ");
             var tripId = getTripIdFromList();
 
@@ -544,7 +544,7 @@ namespace Internship_2_C_Sharp
 
         static void deleteTripsMoreExpensiveThan()
         {
-            printTrips();
+            printTripsBasic();
             Console.Write("\nUnesite iznos: ");
             var amount = validDoubleInput();
 
@@ -575,7 +575,7 @@ namespace Internship_2_C_Sharp
 
         static void deleteTripsLessExpensiveThan()
         {
-            printTrips();
+            printTripsBasic();
             Console.Write("\nUnesite iznos: ");
             var amount = validDoubleInput();
 
@@ -605,7 +605,7 @@ namespace Internship_2_C_Sharp
         }
          static void editTrip()
         {
-            printTrips();
+            printTripsBasic();
             Console.Write("\nUnesite ID putovanja: ");
             var tripId = getTripIdFromList();
 
@@ -650,12 +650,74 @@ namespace Internship_2_C_Sharp
             Console.WriteLine("\nPutovanje uspješno uređeno!");
             waitForAnyKey();
         }
-        static void printTrips()
+        static void printTripsBasic()
         {
             Console.WriteLine();
             Console.WriteLine("ID - Datum, kilometraža, gorivo, cijena, trošak:");
             foreach (var trip in trips)
                 Console.WriteLine($"{trip.Key} - {trip.Value.Item2:yyyy-MM-dd}, {trip.Value.Item3}km, {trip.Value.Item4:F2}L, {trip.Value.Item5:F2} EUR, {trip.Value.Item6:F2} EUR");
+        }
+        static void printTripsMenu()
+        {
+            Console.Clear();
+            Console.WriteLine("PREGLED PUTOVANJA");
+            Console.WriteLine("1 - Sva putovanja");
+            Console.WriteLine("2 - Sortirana po trošku uzlazno");
+            Console.WriteLine("3 - Sortirana po trošku silazno");
+            Console.WriteLine("4 - Sortirana po kilometraži uzlazno");
+            Console.WriteLine("5 - Sortirana po kilometraži silazno");
+            Console.WriteLine("6 - Sortirana po datumu uzlazno");
+            Console.WriteLine("7 - Sortirana po datumu silazno");
+            Console.WriteLine("0 - Odustani");
+            Console.Write("\nOdabir: ");
+
+            var choice = validIntegerInput(0, 7);
+            if (choice == 0) return;
+
+            Console.Clear();
+
+            var sortedTrips = trips.AsEnumerable();
+
+            switch (choice)
+            {
+                case 2:
+                    sortedTrips = sortedTrips.OrderBy(t => t.Value.Item6);
+                    break;
+                case 3:
+                    sortedTrips = sortedTrips.OrderByDescending(t => t.Value.Item6);
+                    break;
+                case 4:
+                    sortedTrips = sortedTrips.OrderBy(t => t.Value.Item3);
+                    break;
+                case 5:
+                    sortedTrips = sortedTrips.OrderByDescending(t => t.Value.Item3);
+                    break;
+                case 6:
+                    sortedTrips = sortedTrips.OrderBy(t => t.Value.Item2);
+                    break;
+                case 7:
+                    sortedTrips = sortedTrips.OrderByDescending(t => t.Value.Item2);
+                    break;
+            }
+
+            printTrips(sortedTrips);
+            waitForAnyKey();
+
+        }
+        static void printTrips(IEnumerable<KeyValuePair<int, Tuple<int, DateTime, double, double, double, double>>> tripsToDisplay)
+        {
+            Console.WriteLine("PUTOVANJA:");
+            Console.WriteLine(new string('-', 100));
+            foreach (var trip in tripsToDisplay)
+            {
+                var user = users[trip.Value.Item1];
+                Console.WriteLine($"Putovanje #{trip.Key}\n" +
+                                  $"Datum: {trip.Value.Item2:yyyy-MM-dd}\n"+
+                                  $"Kilometri: {trip.Value.Item3}\n" +
+                                  $"Gorivo: {trip.Value.Item4} L\n" +
+                                  $"Cijena po litri: {trip.Value.Item5:F2} EUR\n" +
+                                  $"Trošak: {trip.Value.Item6:F2} EUR\n");
+            }
         }
     }
 }
