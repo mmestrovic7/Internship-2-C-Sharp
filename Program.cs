@@ -97,6 +97,29 @@ namespace FuelConsumptionTrackingApp
                 Console.Write("Unos ne može biti prazan! Pokušaj ponovo: ");
             }
         }
+        static int getUserIdFromList()
+        {
+            int id;
+            while (true)
+            {
+                id = validIntegerInput();
+                if (users.ContainsKey(id))
+                    return id;
+
+                Console.Write("Korisnik s tim ID-em ne postoji! Unesi postojeći ID: ");
+            }
+        }
+        static bool confirmAction(string message)
+        {
+            Console.Write($"{message} (da/ne): ");
+            return Console.ReadLine()?.ToLower() == "da";
+        }
+
+        static void waitForAnyKey()
+        {
+            Console.WriteLine("\n(čeka se any key od korisnika..)");
+            Console.ReadKey();
+        }
 
         static void mainMenu()
         {
@@ -146,7 +169,7 @@ namespace FuelConsumptionTrackingApp
                     createUser();
                     break;
                 case 2:
-                    //deleteUser();
+                    deleteUserMenu();
                     break;
                 case 3:
                     //editUser();
@@ -175,11 +198,99 @@ namespace FuelConsumptionTrackingApp
 
             addUser(firstName, lastName, dateOfBirth);
             Console.WriteLine("\nKorisnik uspješno dodan!");
-            Console.WriteLine("\n(čeka se any key od korisnika..)");
 
-            Console.ReadKey();
+            waitForAnyKey();
+        }
+        static void deleteUserMenu()
+        {
+            Console.Clear();
+            Console.WriteLine("BRISANJE KORISNIKA");
+            Console.WriteLine("1 - Po ID-u");
+            Console.WriteLine("2 - Po imenu i prezimenu");
+            Console.WriteLine("0 - Odustani");
+            Console.Write("\nOdabir: ");
+
+            var choice = validIntegerInput(0, 2);
+
+            switch (choice)
+            {
+                case 1:
+                    deleteUserById();
+                    break;
+                case 2:
+                    deleteUserByName();
+                    break;
+                case 0:
+                    return;
+            }
         }
 
+        static void deleteUserById()
+        {
+            printUsers();
+            Console.Write("\nUnesite ID korisnika: ");
+            var userId = getUserIdFromList();
+
+            var user = users[userId];
+            if (confirmAction($"Jeste li sigurni da želite izbrisati korisnika {user.Item1} {user.Item2}?"))
+            {
+                foreach (var tripId in user.Item4.ToList())
+                {
+                    trips.Remove(tripId);
+                }
+                users.Remove(userId);
+                Console.WriteLine("\nKorisnik uspješno izbrisan!");
+            }
+            else
+            {
+                Console.WriteLine("\nBrisanje otkazano.");
+            }
+            waitForAnyKey();
+        }
+        
+        static void deleteUserByName()
+        {
+            printUsers();
+            Console.Write("\nUnesite ime: ");
+            var firstName = validStringInput();
+            Console.Write("Unesite prezime: ");
+            var lastName = validStringInput();
+
+            var userEntry = users.FirstOrDefault(u => 
+                u.Value.Item1.Equals(firstName, StringComparison.OrdinalIgnoreCase) && 
+                u.Value.Item2.Equals(lastName, StringComparison.OrdinalIgnoreCase));
+
+            if (userEntry.Key != 0)
+            {
+                if (confirmAction($"Jeste li sigurni da želite izbrisati korisnika {userEntry.Value.Item1} {userEntry.Value.Item2}?"))
+                {
+                    foreach (var tripId in userEntry.Value.Item4.ToList())
+                    {
+                        trips.Remove(tripId);
+                    }
+                    users.Remove(userEntry.Key);
+                    Console.WriteLine("\nKorisnik uspješno izbrisan!");
+                }
+                else
+                {
+                    Console.WriteLine("\nBrisanje otkazano.");
+                }
+            }
+            else
+            {
+                Console.WriteLine("\nKorisnik nije pronađen!");
+            }
+            waitForAnyKey();
+        }
+        static void printUsers()
+        {
+            Console.WriteLine();
+            Console.WriteLine("ID - Ime i prezime:");
+            foreach (var user in users.OrderBy(u => u.Key))
+            {
+                Console.WriteLine($"{user.Key} - {user.Value.Item1} {user.Value.Item2}");
+            }
+        }
         static void tripsMenu()
         {
             while (true)
