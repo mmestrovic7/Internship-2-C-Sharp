@@ -27,14 +27,12 @@ namespace FuelConsumptionTrackingApp
             addTrip(2, new DateTime(2025, 10, 20), 50, 4, 1.49);
             addTrip(3, new DateTime(2025, 10, 10), 100, 8, 1.67);
         }
-
         static void addUser(string firstName, string lastName, DateTime dateOfBirth)
         {
             var tripIds = new List<int>();
             users[nextUserId] = new Tuple<string, string, DateTime, List<int>>(firstName, lastName, dateOfBirth, tripIds);
             nextUserId++;
         }
-
         static void addTrip(int userId, DateTime tripDate, double kilometers, double fuelLiters, double pricePerLiter)
         {
             var totalCost = fuelLiters * pricePerLiter;
@@ -42,7 +40,6 @@ namespace FuelConsumptionTrackingApp
             users[userId].Item4.Add(nextTripId);
             nextTripId++;
         }
-
         static int validIntegerInput()
         {
             int intInput;
@@ -51,7 +48,7 @@ namespace FuelConsumptionTrackingApp
                 if (int.TryParse(Console.ReadLine(), out intInput) && intInput >= 0)
                     return intInput;
 
-                Console.Write("Neispravan unos, unesi pozitivan broj: ");
+                Console.WriteLine("Neispravan unos, unesi pozitivan broj: ");
             }
         }
 
@@ -63,9 +60,44 @@ namespace FuelConsumptionTrackingApp
                 if (int.TryParse(Console.ReadLine(), out intInput) && intInput >= min && intInput <= max)
                     return intInput;
 
-                Console.Write($"Neispravan unos, unesi broj {min}-{max}: ");
+                Console.WriteLine($"Neispravan unos, unesi broj {min}-{max}: ");
             }
         }
+        static DateTime validDateInput()
+        {
+            DateTime dateInput;
+            while (true)
+            {
+                if (DateTime.TryParse(Console.ReadLine(), out dateInput))
+                {
+                    if (dateInput.Year > 2025)
+                    {
+                        Console.WriteLine("Godina ne može biti veća od 2025! Unesi ponovo: ");
+                        continue;
+                    }
+                    if (dateInput > DateTime.Today)
+                    {
+                        Console.WriteLine("Datum ne može biti u budućnosti! Unesi ponovo: ");
+                        continue;
+                    }
+                    return dateInput;
+                }
+                Console.WriteLine("Neispravan format datuma! Unesi ponovo (YYYY-MM-DD): ");
+            }
+        }
+
+        static string validStringInput()
+        {
+            while (true)
+            {
+                var input = Console.ReadLine();
+                if (!string.IsNullOrWhiteSpace(input))
+                    return input;
+
+                Console.Write("Unos ne može biti prazan! Pokušaj ponovo: ");
+            }
+        }
+
         static void mainMenu()
         {
             while (true)
@@ -97,18 +129,57 @@ namespace FuelConsumptionTrackingApp
         }
         static void usersMenu()
         {
-            while (true)
-            {
-                var choice = validIntegerInput(0, 0);
+            Console.Clear();
+            Console.WriteLine("KORISNICI");
+            Console.WriteLine("1 - Unos novog korisnika");
+            Console.WriteLine("2 - Brisanje korisnika");
+            Console.WriteLine("3 - Uređivanje korisnika");
+            Console.WriteLine("4 - Pregled svih korisnika");
+            Console.WriteLine("0 - Povratak na glavni izbornik");
+            Console.Write("\nOdabir: ");
 
-                switch (choice)
-                {
-                    case 0:
-                        Console.WriteLine("\nHvala na korištenju aplikacije!");
-                        return;
-                }
+            var choice = validIntegerInput(0, 4);
+
+            switch (choice)
+            {
+                case 1:
+                    createUser();
+                    break;
+                case 2:
+                    //deleteUser();
+                    break;
+                case 3:
+                    //editUser();
+                    break;
+                case 4:
+                    //printUsers();
+                    break;
+                case 0:
+                    return;
             }
         }
+        static void createUser()
+        {
+            Console.Clear();
+            Console.WriteLine("UNOS NOVOG KORISNIKA");
+            Console.WriteLine();
+
+            Console.Write("Unesite ime: ");
+            var firstName = validStringInput();
+
+            Console.Write("Unesite prezime: ");
+            var lastName = validStringInput();
+
+            Console.Write("Unesite datum rođenja (YYYY-MM-DD): ");
+            var dateOfBirth = validDateInput();
+
+            addUser(firstName, lastName, dateOfBirth);
+            Console.WriteLine("\nKorisnik uspješno dodan!");
+            Console.WriteLine("\n(čeka se any key od korisnika..)");
+
+            Console.ReadKey();
+        }
+
         static void tripsMenu()
         {
             while (true)
