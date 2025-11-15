@@ -463,7 +463,7 @@ namespace Internship_2_C_Sharp
                         printTripsMenu();
                         break;
                     case 5:
-                        //reportsMenu();
+                        reportsAndAnalysysMenu();
                         break;
                     case 0:
                         return;
@@ -657,6 +657,16 @@ namespace Internship_2_C_Sharp
             foreach (var trip in trips)
                 Console.WriteLine($"{trip.Key} - {trip.Value.Item2:yyyy-MM-dd}, {trip.Value.Item3}km, {trip.Value.Item4:F2}L, {trip.Value.Item5:F2} EUR, {trip.Value.Item6:F2} EUR");
         }
+
+        static void printTrip(KeyValuePair<int, Tuple<int, DateTime, double, double, double, double>> trip)
+        {
+            Console.WriteLine($"Putovanje #{trip.Key}\n" +
+                              $"Datum: {trip.Value.Item2:yyyy-MM-dd}\n"+
+                              $"Kilometri: {trip.Value.Item3}\n" +
+                              $"Gorivo: {trip.Value.Item4} L\n" +
+                              $"Cijena po litri: {trip.Value.Item5:F2} EUR\n" +
+                              $"Trošak: {trip.Value.Item6:F2} EUR\n");
+        }
         static void printTripsMenu()
         {
             Console.Clear();
@@ -709,15 +719,137 @@ namespace Internship_2_C_Sharp
             Console.WriteLine("PUTOVANJA:");
             Console.WriteLine(new string('-', 100));
             foreach (var trip in tripsToDisplay)
+                printTrip(trip);
+        }
+        static void reportsAndAnalysysMenu()
+        {
+            printUsers();
+            Console.Write("\nUnesite ID korisnika: ");
+            var userId = getUserIdFromList();
+
+            while (true)
             {
-                var user = users[trip.Value.Item1];
-                Console.WriteLine($"Putovanje #{trip.Key}\n" +
-                                  $"Datum: {trip.Value.Item2:yyyy-MM-dd}\n"+
-                                  $"Kilometri: {trip.Value.Item3}\n" +
-                                  $"Gorivo: {trip.Value.Item4} L\n" +
-                                  $"Cijena po litri: {trip.Value.Item5:F2} EUR\n" +
-                                  $"Trošak: {trip.Value.Item6:F2} EUR\n");
+                Console.Clear();
+                var user = users[userId];
+                Console.WriteLine($"IZVJEŠTAJI - {user.Item1} {user.Item2}");
+                Console.WriteLine("1 - Ukupna potrošnja goriva");
+                Console.WriteLine("2 - Ukupni troškovi goriva");
+                Console.WriteLine("3 - Prosječna potrošnja L/100km");
+                Console.WriteLine("4 - Putovanje s najvećom potrošnjom");
+                Console.WriteLine("5 - Pregled putovanja po datumu");
+                Console.WriteLine("0 - Povratak");
+                Console.Write("\nOdabir: ");
+
+                var choice = validIntegerInput(0, 5);
+
+                switch (choice)
+                {
+                    case 1:
+                        showTotalFuelConsumption(userId);
+                        break;
+                    case 2:
+                        showTotalCosts(userId);
+                        break;
+                    case 3:
+                        showAverageConsumption(userId);
+                        break;
+                    case 4:
+                        showMaxConsumptionTrip(userId);
+                        break;
+                    case 5:
+                        showTripsByDate(userId);
+                        break;
+                    case 0:
+                        return;
+                }
             }
+        }
+
+        static void showTotalFuelConsumption(int userId)
+        {
+            var userTripIds = users[userId].Item4;
+            var total = userTripIds.Sum(id => trips[id].Item4);
+            Console.WriteLine($"\nUkupna potrošnja goriva: {total:F2} L");
+            waitForAnyKey();
+        }
+
+        static void showTotalCosts(int userId)
+        {
+            var userTripIds = users[userId].Item4;
+            var total = userTripIds.Sum(id => trips[id].Item6);
+            Console.WriteLine($"\nUkupni troškovi: {total:F2} EUR");
+            waitForAnyKey();
+        }
+
+        static void showAverageConsumption(int userId)
+        {
+            var userTripIds = users[userId].Item4;
+            if (userTripIds.Count == 0)
+            {
+                Console.WriteLine("\nNema putovanja za ovog korisnika!");
+                waitForAnyKey();
+                return;
+            }
+
+            var totalFuel = userTripIds.Sum(id => trips[id].Item4);
+            var totalKm = userTripIds.Sum(id => trips[id].Item3);
+            
+            if (totalKm > 0)
+            {
+                var average = (totalFuel / totalKm) * 100;
+                Console.WriteLine($"\nProsječna potrošnja: {average:F2} L/100km");
+            }
+            else
+            {
+                Console.WriteLine("\nNema podataka o kilometraži!");
+            }
+            waitForAnyKey();
+        }
+
+        static void showMaxConsumptionTrip(int userId)
+        {
+            var userTripIds = users[userId].Item4;
+            if (userTripIds.Count == 0)
+            {
+                Console.WriteLine("\nNema putovanja za ovog korisnika!");
+                waitForAnyKey();
+                return;
+            }
+
+            var maxFuel = userTripIds.Max(id => trips[id].Item4);
+            var maxTripId = userTripIds.First(id => trips[id].Item4 == maxFuel);
+            var maxTrip = trips[maxTripId];
+            var maxTripPair = new KeyValuePair<int, Tuple<int,DateTime,double,double,double,double>>(maxTripId,maxTrip);
+
+            Console.WriteLine("\nPutovanje s najvećom potrošnjom:");
+            printTrip(maxTripPair);
+            waitForAnyKey();
+        }
+
+        static void showTripsByDate(int userId)
+        {
+            Console.Write("\nUnesite datum (YYYY-MM-DD): ");
+            var date = validDateInput();
+
+            var userTripIds = users[userId].Item4;
+            var tripsOnDate = userTripIds.Where(id => trips[id].Item2.Date == date.Date).ToList();
+            
+            if (tripsOnDate.Count == 0)
+            {
+                Console.WriteLine("\nNema putovanja na taj datum!");
+            }
+            else
+            {
+                Console.WriteLine($"\nPutovanja na datum {date:yyyy-MM-dd}:");
+                Console.WriteLine(new string('-', 100));
+                foreach (var tripId in tripsOnDate)
+                {
+                    var trip = trips[tripId];
+                    var tripPair = new KeyValuePair<int, Tuple<int,DateTime,double,double,double,double>>(tripId,trip);
+                    printTrip(tripPair);
+                }
+            }
+            waitForAnyKey();
         }
     }
 }
