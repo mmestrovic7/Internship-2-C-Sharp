@@ -120,6 +120,18 @@ namespace Internship_2_C_Sharp
                 Console.Write("Korisnik s tim ID-em ne postoji! Unesi postojeći ID: ");
             }
         }
+        static int getTripIdFromList()
+        {
+            int id;
+            while (true)
+            {
+                id = validIntegerInput();
+                if (trips.ContainsKey(id))
+                    return id;
+
+                Console.Write("Putovanje s tim ID-em ne postoji! Unesi postojeći ID: ");
+            }
+        }
         static bool confirmAction(string message)
         {
             Console.Write($"{message} (da/ne): ");
@@ -442,7 +454,7 @@ namespace Internship_2_C_Sharp
                         createTrip();
                         break;
                     case 2:
-                       //deleteTripMenu();
+                        deleteTripMenu();
                         break;
                     case 3:
                         //editTrip();
@@ -483,6 +495,122 @@ namespace Internship_2_C_Sharp
             addTrip(userId, tripDate, kilometers, fuelLiters, pricePerLiter);
             Console.WriteLine("\nPutovanje uspješno dodano!");
             waitForAnyKey();
+        }
+        static void deleteTripMenu()
+        {
+            Console.Clear();
+            Console.WriteLine("BRISANJE PUTOVANJA");
+            Console.WriteLine("1 - Po ID-u");
+            Console.WriteLine("2 - Sva putovanja skuplja od iznosa");
+            Console.WriteLine("3 - Sva putovanja jeftinija od iznosa");
+            Console.WriteLine("0 - Odustani");
+            Console.Write("\nOdabir: ");
+
+            var choice = validIntegerInput(0, 3);
+
+            switch (choice)
+            {
+                case 1:
+                    deleteTripById();
+                    break;
+                case 2:
+                    deleteTripsMoreExpensiveThan();
+                    break;
+                case 3:
+                    deleteTripsLessExpensiveThan();
+                    break;
+            }
+        }
+
+        static void deleteTripById()
+        {
+            printTrips();
+            Console.Write("\nUnesite ID putovanja: ");
+            var tripId = getTripIdFromList();
+
+            if (confirmAction("Jeste li sigurni da želite izbrisati ovo putovanje?"))
+            {
+                var trip = trips[tripId];
+                users[trip.Item1].Item4.Remove(tripId);
+                trips.Remove(tripId);
+                Console.WriteLine("\nPutovanje uspješno izbrisano!");
+            }
+            else
+            {
+                Console.WriteLine("\nBrisanje otkazano.");
+            }
+            waitForAnyKey();
+        }
+
+        static void deleteTripsMoreExpensiveThan()
+        {
+            printTrips();
+            Console.Write("\nUnesite iznos: ");
+            var amount = validDoubleInput();
+
+            var tripsToDelete = trips.Where(t => t.Value.Item6 > amount).ToList();
+            
+            if (tripsToDelete.Count == 0)
+            {
+                Console.WriteLine("\nNema putovanja skuplja od tog iznosa!");
+                waitForAnyKey();
+                return;
+            }
+
+            if (confirmAction($"Pronađeno je {tripsToDelete.Count} putovanja. Jeste li sigurni?"))
+            {
+                foreach (var trip in tripsToDelete)
+                {
+                    users[trip.Value.Item1].Item4.Remove(trip.Key);
+                    trips.Remove(trip.Key);
+                }
+                Console.WriteLine($"\nIzbrisano {tripsToDelete.Count} putovanja!");
+            }
+            else
+            {
+                Console.WriteLine("\nBrisanje otkazano.");
+            }
+            waitForAnyKey();
+        }
+
+        static void deleteTripsLessExpensiveThan()
+        {
+            printTrips();
+            Console.Write("\nUnesite iznos: ");
+            var amount = validDoubleInput();
+
+            var tripsToDelete = trips.Where(t => t.Value.Item6 < amount).ToList();
+            
+            if (tripsToDelete.Count == 0)
+            {
+                Console.WriteLine("\nNema putovanja jeftinija od tog iznosa!");
+                waitForAnyKey();
+                return;
+            }
+
+            if (confirmAction($"Pronađeno je {tripsToDelete.Count} putovanja. Jeste li sigurni?"))
+            {
+                foreach (var trip in tripsToDelete)
+                {
+                    users[trip.Value.Item1].Item4.Remove(trip.Key);
+                    trips.Remove(trip.Key);
+                }
+                Console.WriteLine($"\nIzbrisano {tripsToDelete.Count} putovanja!");
+            }
+            else
+            {
+                Console.WriteLine("\nBrisanje otkazano.");
+            }
+            waitForAnyKey();
+        }
+        static void printTrips()
+        {
+            Console.WriteLine();
+            Console.WriteLine("ID - Datum, kilometraža i trošak:");
+            foreach (var trip in trips)
+            {
+                Console.WriteLine($"{trip.Key} - {trip.Value.Item2:yyyy-MM-dd}, {trip.Value.Item3}km, {trip.Value.Item6:F2} EUR");
+            }
         }
     }
 }
