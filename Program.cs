@@ -2,7 +2,7 @@
 using System.Reflection;
 using System.Reflection.Metadata;
 
-namespace FuelConsumptionTrackingApp
+namespace Internship_2_C_Sharp
 {
     internal class Program
     {
@@ -175,7 +175,7 @@ namespace FuelConsumptionTrackingApp
                     editUser();
                     break;
                 case 4:
-                    //printUsers();
+                    printUsersMenu();
                     break;
                 case 0:
                     return;
@@ -339,7 +339,76 @@ namespace FuelConsumptionTrackingApp
             {
                 Console.WriteLine($"{user.Key} - {user.Value.Item1} {user.Value.Item2}");
             }
+        }static void printUsersMenu()
+        {
+            Console.Clear();
+            Console.WriteLine("PREGLED KORISNIKA");
+            Console.WriteLine("1 - Svi korisnici (abecedno po prezimenu)");
+            Console.WriteLine("2 - Korisnici stariji od 20 godina");
+            Console.WriteLine("3 - Korisnici s barem 2 putovanja");
+            Console.WriteLine("0 - Odustani");
+            Console.Write("\nOdabir: ");
+
+            var choice = validIntegerInput(0, 3);
+
+            Console.Clear();
+            switch (choice)
+            {
+                case 1:
+                    printUsersSortedByLastName();
+                    break;
+                case 2:
+                    printUsersOver20();
+                    break;
+                case 3:
+                    printUsersWithMinTrips();
+                    break;
+                case 0:
+                    return;
+            }
+            waitForAnyKey();
         }
+        static void printUsersSortedByLastName()
+        {
+            var sortedUsers = users.OrderBy(u => u.Value.Item2).ThenBy(u => u.Value.Item1);
+            Console.WriteLine("SVI KORISNICI:");
+            foreach (var user in sortedUsers)
+                Console.WriteLine($"{user.Key} - {user.Value.Item1} - {user.Value.Item2} - {user.Value.Item3}");
+        }
+
+        static void printUsersOver20()
+        {
+            var filteredUsers = users
+                .Where(u => calculateAge(u.Value.Item3) > 20)
+                .OrderBy(u => u.Key);
+            
+            Console.WriteLine("KORISNICI STARIJI OD 20 GODINA:");
+            foreach (var user in filteredUsers)
+            {
+                var age = calculateAge(user.Value.Item3);
+                Console.WriteLine($"{user.Key} - {user.Value.Item1} - {user.Value.Item2} - {user.Value.Item3} - {age} godina");
+            }
+        }
+
+        static void printUsersWithMinTrips()
+        {
+            var filteredUsers = users
+                .Where(u => u.Value.Item4.Count >= 2)
+                .OrderBy(u => u.Key);
+            
+            Console.WriteLine("KORISNICI S BAREM 2 PUTOVANJA:");
+            foreach (var user in filteredUsers)
+                Console.WriteLine($"{user.Key} - {user.Value.Item1} - {user.Value.Item2} - {user.Value.Item3} - {user.Value.Item4.Count} putovanja");
+        }
+        static int calculateAge(DateTime birthDate)
+        {
+            var today = DateTime.Today;
+            var age = today.Year - birthDate.Year;
+            if (birthDate.Date > today.AddYears(-age)) 
+                age--;
+            return age;
+        }
+        
         static void tripsMenu()
         {
             while (true)
