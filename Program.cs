@@ -48,7 +48,7 @@ namespace Internship_2_C_Sharp
                 if (int.TryParse(Console.ReadLine(), out intInput) && intInput >= 0)
                     return intInput;
 
-                Console.WriteLine("Neispravan unos, unesi pozitivan broj: ");
+                Console.Write("Neispravan unos, unesi pozitivan broj: ");
             }
         }
 
@@ -60,7 +60,18 @@ namespace Internship_2_C_Sharp
                 if (int.TryParse(Console.ReadLine(), out intInput) && intInput >= min && intInput <= max)
                     return intInput;
 
-                Console.WriteLine($"Neispravan unos, unesi broj {min}-{max}: ");
+                Console.Write($"Neispravan unos, unesi broj {min}-{max}: ");
+            }
+        }
+        static double validDoubleInput()
+        {
+            double doubleInput;
+            while (true)
+            {
+                if (double.TryParse(Console.ReadLine(), out doubleInput) && doubleInput > 0)
+                    return doubleInput;
+
+                Console.Write("Neispravan unos, unesi pozitivan decimalan broj: ");
             }
         }
         static DateTime validDateInput()
@@ -72,17 +83,17 @@ namespace Internship_2_C_Sharp
                 {
                     if (dateInput.Year > 2025)
                     {
-                        Console.WriteLine("Godina ne može biti veća od 2025! Unesi ponovo: ");
+                        Console.Write("Godina ne može biti veća od 2025! Unesi ponovo: ");
                         continue;
                     }
                     if (dateInput > DateTime.Today)
                     {
-                        Console.WriteLine("Datum ne može biti u budućnosti! Unesi ponovo: ");
+                        Console.Write("Datum ne može biti u budućnosti! Unesi ponovo: ");
                         continue;
                     }
                     return dateInput;
                 }
-                Console.WriteLine("Neispravan format datuma! Unesi ponovo (YYYY-MM-DD): ");
+                Console.Write("Neispravan format datuma! Unesi ponovo (YYYY-MM-DD): ");
             }
         }
 
@@ -107,6 +118,18 @@ namespace Internship_2_C_Sharp
                     return id;
 
                 Console.Write("Korisnik s tim ID-em ne postoji! Unesi postojeći ID: ");
+            }
+        }
+        static int getTripIdFromList()
+        {
+            int id;
+            while (true)
+            {
+                id = validIntegerInput();
+                if (trips.ContainsKey(id))
+                    return id;
+
+                Console.Write("Putovanje s tim ID-em ne postoji! Unesi postojeći ID: ");
             }
         }
         static bool confirmAction(string message)
@@ -413,15 +436,420 @@ namespace Internship_2_C_Sharp
         {
             while (true)
             {
-                var choice = validIntegerInput(0, 0);
+                Console.Clear();
+                Console.WriteLine("PUTOVANJA");
+                Console.WriteLine("1 - Unos novog putovanja");
+                Console.WriteLine("2 - Brisanje putovanja");
+                Console.WriteLine("3 - Uređivanje postojećeg putovanja");
+                Console.WriteLine("4 - Pregled svih putovanja");
+                Console.WriteLine("5 - Izvještaji i analize");
+                Console.WriteLine("0 - Povratak na glavni izbornik");
+                Console.Write("\nOdabir: ");
+
+                var choice = validIntegerInput(0, 5);
 
                 switch (choice)
                 {
+                    case 1:
+                        createTrip();
+                        break;
+                    case 2:
+                        deleteTripMenu();
+                        break;
+                    case 3:
+                        editTrip();
+                        break;
+                    case 4:
+                        printTripsMenu();
+                        break;
+                    case 5:
+                        reportsAndAnalysysMenu();
+                        break;
                     case 0:
-                        Console.WriteLine("\nHvala na korištenju aplikacije!");
                         return;
                 }
             }
+        }
+
+        static void createTrip()
+        {
+            Console.Clear();
+            Console.WriteLine("UNOS NOVOG PUTOVANJA");
+            printUsers();
+
+            Console.Write("\nUnesite ID korisnika: ");
+            var userId = getUserIdFromList();
+
+            Console.Write("Unesite datum (YYYY-MM-DD): ");
+            var tripDate = validDateInput();
+
+            Console.Write("Unesite kilometražu: ");
+            var kilometers = validDoubleInput();
+
+            Console.Write("Unesite potrošeno gorivo (L): ");
+            var fuelLiters = validDoubleInput();
+
+            Console.Write("Unesite cijenu po litri: ");
+            var pricePerLiter = validDoubleInput();
+
+            addTrip(userId, tripDate, kilometers, fuelLiters, pricePerLiter);
+            Console.WriteLine("\nPutovanje uspješno dodano!");
+            waitForAnyKey();
+        }
+        static void deleteTripMenu()
+        {
+            Console.Clear();
+            Console.WriteLine("BRISANJE PUTOVANJA");
+            Console.WriteLine("1 - Po ID-u");
+            Console.WriteLine("2 - Sva putovanja skuplja od iznosa");
+            Console.WriteLine("3 - Sva putovanja jeftinija od iznosa");
+            Console.WriteLine("0 - Odustani");
+            Console.Write("\nOdabir: ");
+
+            var choice = validIntegerInput(0, 3);
+
+            switch (choice)
+            {
+                case 1:
+                    deleteTripById();
+                    break;
+                case 2:
+                    deleteTripsMoreExpensiveThan();
+                    break;
+                case 3:
+                    deleteTripsLessExpensiveThan();
+                    break;
+            }
+        }
+
+        static void deleteTripById()
+        {
+            printTripsBasic();
+            Console.Write("\nUnesite ID putovanja: ");
+            var tripId = getTripIdFromList();
+
+            if (confirmAction("Jeste li sigurni da želite izbrisati ovo putovanje?"))
+            {
+                var trip = trips[tripId];
+                users[trip.Item1].Item4.Remove(tripId);
+                trips.Remove(tripId);
+                Console.WriteLine("\nPutovanje uspješno izbrisano!");
+            }
+            else
+            {
+                Console.WriteLine("\nBrisanje otkazano.");
+            }
+            waitForAnyKey();
+        }
+
+        static void deleteTripsMoreExpensiveThan()
+        {
+            printTripsBasic();
+            Console.Write("\nUnesite iznos: ");
+            var amount = validDoubleInput();
+
+            var tripsToDelete = trips.Where(t => t.Value.Item6 > amount).ToList();
+            
+            if (tripsToDelete.Count == 0)
+            {
+                Console.WriteLine("\nNema putovanja skuplja od tog iznosa!");
+                waitForAnyKey();
+                return;
+            }
+
+            if (confirmAction($"Pronađeno je {tripsToDelete.Count} putovanja. Jeste li sigurni?"))
+            {
+                foreach (var trip in tripsToDelete)
+                {
+                    users[trip.Value.Item1].Item4.Remove(trip.Key);
+                    trips.Remove(trip.Key);
+                }
+                Console.WriteLine($"\nIzbrisano {tripsToDelete.Count} putovanja!");
+            }
+            else
+            {
+                Console.WriteLine("\nBrisanje otkazano.");
+            }
+            waitForAnyKey();
+        }
+
+        static void deleteTripsLessExpensiveThan()
+        {
+            printTripsBasic();
+            Console.Write("\nUnesite iznos: ");
+            var amount = validDoubleInput();
+
+            var tripsToDelete = trips.Where(t => t.Value.Item6 < amount).ToList();
+            
+            if (tripsToDelete.Count == 0)
+            {
+                Console.WriteLine("\nNema putovanja jeftinija od tog iznosa!");
+                waitForAnyKey();
+                return;
+            }
+
+            if (confirmAction($"Pronađeno je {tripsToDelete.Count} putovanja. Jeste li sigurni?"))
+            {
+                foreach (var trip in tripsToDelete)
+                {
+                    users[trip.Value.Item1].Item4.Remove(trip.Key);
+                    trips.Remove(trip.Key);
+                }
+                Console.WriteLine($"\nIzbrisano {tripsToDelete.Count} putovanja!");
+            }
+            else
+            {
+                Console.WriteLine("\nBrisanje otkazano.");
+            }
+            waitForAnyKey();
+        }
+         static void editTrip()
+        {
+            printTripsBasic();
+            Console.Write("\nUnesite ID putovanja: ");
+            var tripId = getTripIdFromList();
+
+            if (!confirmAction("Jeste li sigurni da želite urediti ovo putovanje?"))
+            {
+                Console.WriteLine("\nUređivanje otkazano.");
+                waitForAnyKey();
+                return;
+            }
+
+            var trip = trips[tripId];
+            var userId = trip.Item1;
+            var tripDate = trip.Item2;
+            var kilometers = trip.Item3;
+            var fuelLiters = trip.Item4;
+            var pricePerLiter = trip.Item5;
+            Console.WriteLine("\nU slučaju neispravnog unosa originalni podaci će ostati nepromjenjeni!\n");
+
+            Console.Write($"\nUnesite novi datum (trenutno: {tripDate:yyyy-MM-dd}, Enter za preskok): ");
+            var dateInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(dateInput) && DateTime.TryParse(dateInput, out DateTime newDate))
+                if (newDate.Year <= 2025 && newDate <= DateTime.Today)
+                    tripDate = newDate;
+
+            Console.Write($"Unesite novu kilometražu (trenutno: {kilometers}, Enter za preskok): ");
+            var kmInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(kmInput) && double.TryParse(kmInput, out double newKm) && newKm > 0)
+                kilometers = newKm;
+
+            Console.Write($"Unesite novo gorivo (trenutno: {fuelLiters}, Enter za preskok): ");
+            var fuelInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(fuelInput) && double.TryParse(fuelInput, out double newFuel) && newFuel > 0)
+                fuelLiters = newFuel;
+
+            Console.Write($"Unesite novu cijenu (trenutno: {pricePerLiter}, Enter za preskok): ");
+            var priceInput = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(priceInput) && double.TryParse(priceInput, out double newPrice) && newPrice > 0)
+                pricePerLiter = newPrice;
+
+            var totalCost = fuelLiters * pricePerLiter;
+            trips[tripId] = new Tuple<int, DateTime, double, double, double, double>(userId, tripDate, kilometers, fuelLiters, pricePerLiter, totalCost);
+            Console.WriteLine("\nPutovanje uspješno uređeno!");
+            waitForAnyKey();
+        }
+        static void printTripsBasic()
+        {
+            Console.WriteLine();
+            Console.WriteLine("ID - Datum, kilometraža, gorivo, cijena, trošak:");
+            foreach (var trip in trips)
+                Console.WriteLine($"{trip.Key} - {trip.Value.Item2:yyyy-MM-dd}, {trip.Value.Item3}km, {trip.Value.Item4:F2}L, {trip.Value.Item5:F2} EUR, {trip.Value.Item6:F2} EUR");
+        }
+
+        static void printTrip(KeyValuePair<int, Tuple<int, DateTime, double, double, double, double>> trip)
+        {
+            Console.WriteLine($"Putovanje #{trip.Key}\n" +
+                              $"Datum: {trip.Value.Item2:yyyy-MM-dd}\n"+
+                              $"Kilometri: {trip.Value.Item3}\n" +
+                              $"Gorivo: {trip.Value.Item4} L\n" +
+                              $"Cijena po litri: {trip.Value.Item5:F2} EUR\n" +
+                              $"Trošak: {trip.Value.Item6:F2} EUR\n");
+        }
+        static void printTripsMenu()
+        {
+            Console.Clear();
+            Console.WriteLine("PREGLED PUTOVANJA");
+            Console.WriteLine("1 - Sva putovanja");
+            Console.WriteLine("2 - Sortirana po trošku uzlazno");
+            Console.WriteLine("3 - Sortirana po trošku silazno");
+            Console.WriteLine("4 - Sortirana po kilometraži uzlazno");
+            Console.WriteLine("5 - Sortirana po kilometraži silazno");
+            Console.WriteLine("6 - Sortirana po datumu uzlazno");
+            Console.WriteLine("7 - Sortirana po datumu silazno");
+            Console.WriteLine("0 - Odustani");
+            Console.Write("\nOdabir: ");
+
+            var choice = validIntegerInput(0, 7);
+            if (choice == 0) return;
+
+            Console.Clear();
+
+            var sortedTrips = trips.AsEnumerable();
+
+            switch (choice)
+            {
+                case 2:
+                    sortedTrips = sortedTrips.OrderBy(t => t.Value.Item6);
+                    break;
+                case 3:
+                    sortedTrips = sortedTrips.OrderByDescending(t => t.Value.Item6);
+                    break;
+                case 4:
+                    sortedTrips = sortedTrips.OrderBy(t => t.Value.Item3);
+                    break;
+                case 5:
+                    sortedTrips = sortedTrips.OrderByDescending(t => t.Value.Item3);
+                    break;
+                case 6:
+                    sortedTrips = sortedTrips.OrderBy(t => t.Value.Item2);
+                    break;
+                case 7:
+                    sortedTrips = sortedTrips.OrderByDescending(t => t.Value.Item2);
+                    break;
+            }
+
+            printTrips(sortedTrips);
+            waitForAnyKey();
+
+        }
+        static void printTrips(IEnumerable<KeyValuePair<int, Tuple<int, DateTime, double, double, double, double>>> tripsToDisplay)
+        {
+            Console.WriteLine("PUTOVANJA:");
+            Console.WriteLine(new string('-', 100));
+            foreach (var trip in tripsToDisplay)
+                printTrip(trip);
+        }
+        static void reportsAndAnalysysMenu()
+        {
+            printUsers();
+            Console.Write("\nUnesite ID korisnika: ");
+            var userId = getUserIdFromList();
+
+            while (true)
+            {
+                Console.Clear();
+                var user = users[userId];
+                Console.WriteLine($"IZVJEŠTAJI - {user.Item1} {user.Item2}");
+                Console.WriteLine("1 - Ukupna potrošnja goriva");
+                Console.WriteLine("2 - Ukupni troškovi goriva");
+                Console.WriteLine("3 - Prosječna potrošnja L/100km");
+                Console.WriteLine("4 - Putovanje s najvećom potrošnjom");
+                Console.WriteLine("5 - Pregled putovanja po datumu");
+                Console.WriteLine("0 - Povratak");
+                Console.Write("\nOdabir: ");
+
+                var choice = validIntegerInput(0, 5);
+
+                switch (choice)
+                {
+                    case 1:
+                        showTotalFuelConsumption(userId);
+                        break;
+                    case 2:
+                        showTotalCosts(userId);
+                        break;
+                    case 3:
+                        showAverageConsumption(userId);
+                        break;
+                    case 4:
+                        showMaxConsumptionTrip(userId);
+                        break;
+                    case 5:
+                        showTripsByDate(userId);
+                        break;
+                    case 0:
+                        return;
+                }
+            }
+        }
+
+        static void showTotalFuelConsumption(int userId)
+        {
+            var userTripIds = users[userId].Item4;
+            var total = userTripIds.Sum(id => trips[id].Item4);
+            Console.WriteLine($"\nUkupna potrošnja goriva: {total:F2} L");
+            waitForAnyKey();
+        }
+
+        static void showTotalCosts(int userId)
+        {
+            var userTripIds = users[userId].Item4;
+            var total = userTripIds.Sum(id => trips[id].Item6);
+            Console.WriteLine($"\nUkupni troškovi: {total:F2} EUR");
+            waitForAnyKey();
+        }
+
+        static void showAverageConsumption(int userId)
+        {
+            var userTripIds = users[userId].Item4;
+            if (userTripIds.Count == 0)
+            {
+                Console.WriteLine("\nNema putovanja za ovog korisnika!");
+                waitForAnyKey();
+                return;
+            }
+
+            var totalFuel = userTripIds.Sum(id => trips[id].Item4);
+            var totalKm = userTripIds.Sum(id => trips[id].Item3);
+            
+            if (totalKm > 0)
+            {
+                var average = (totalFuel / totalKm) * 100;
+                Console.WriteLine($"\nProsječna potrošnja: {average:F2} L/100km");
+            }
+            else
+            {
+                Console.WriteLine("\nNema podataka o kilometraži!");
+            }
+            waitForAnyKey();
+        }
+
+        static void showMaxConsumptionTrip(int userId)
+        {
+            var userTripIds = users[userId].Item4;
+            if (userTripIds.Count == 0)
+            {
+                Console.WriteLine("\nNema putovanja za ovog korisnika!");
+                waitForAnyKey();
+                return;
+            }
+
+            var maxFuel = userTripIds.Max(id => trips[id].Item4);
+            var maxTripId = userTripIds.First(id => trips[id].Item4 == maxFuel);
+            var maxTrip = trips[maxTripId];
+            var maxTripPair = new KeyValuePair<int, Tuple<int,DateTime,double,double,double,double>>(maxTripId,maxTrip);
+
+            Console.WriteLine("\nPutovanje s najvećom potrošnjom:");
+            printTrip(maxTripPair);
+            waitForAnyKey();
+        }
+
+        static void showTripsByDate(int userId)
+        {
+            Console.Write("\nUnesite datum (YYYY-MM-DD): ");
+            var date = validDateInput();
+
+            var userTripIds = users[userId].Item4;
+            var tripsOnDate = userTripIds.Where(id => trips[id].Item2.Date == date.Date).ToList();
+            
+            if (tripsOnDate.Count == 0)
+            {
+                Console.WriteLine("\nNema putovanja na taj datum!");
+            }
+            else
+            {
+                Console.WriteLine($"\nPutovanja na datum {date:yyyy-MM-dd}:");
+                Console.WriteLine(new string('-', 100));
+                foreach (var tripId in tripsOnDate)
+                {
+                    var trip = trips[tripId];
+                    var tripPair = new KeyValuePair<int, Tuple<int,DateTime,double,double,double,double>>(tripId,trip);
+                    printTrip(tripPair);
+                }
+            }
+            waitForAnyKey();
         }
     }
 }
