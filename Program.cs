@@ -172,7 +172,7 @@ namespace FuelConsumptionTrackingApp
                     deleteUserMenu();
                     break;
                 case 3:
-                    //editUser();
+                    editUser();
                     break;
                 case 4:
                     //printUsers();
@@ -224,7 +224,6 @@ namespace FuelConsumptionTrackingApp
                     return;
             }
         }
-
         static void deleteUserById()
         {
             printUsers();
@@ -247,7 +246,6 @@ namespace FuelConsumptionTrackingApp
             }
             waitForAnyKey();
         }
-        
         static void deleteUserByName()
         {
             printUsers();
@@ -280,6 +278,57 @@ namespace FuelConsumptionTrackingApp
             {
                 Console.WriteLine("\nKorisnik nije pronađen!");
             }
+            waitForAnyKey();
+        }
+        static void editUser()
+        {
+            printUsers();
+            Console.Write("\nUnesite ID korisnika: ");
+            var userId = getUserIdFromList();
+
+            if (!confirmAction("Jeste li sigurni da želite urediti ovog korisnika?"))
+            {
+                Console.WriteLine("\nUređivanje otkazano.");
+                waitForAnyKey();
+                return;
+            }
+
+            var user = users[userId];
+            var firstName = user.Item1;
+            var lastName = user.Item2;
+            var dateOfBirth = user.Item3;
+
+            Console.Write($"\nUnesite novo ime (trenutno: {firstName}, Enter za preskok): ");
+            var newFirstName = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(newFirstName))
+                firstName = newFirstName;
+
+            Console.Write($"Unesite novo prezime (trenutno: {lastName}, Enter za preskok): ");
+            var newLastName = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(newLastName))
+                lastName = newLastName;
+
+            Console.Write($"Unesite novi datum rođenja (trenutno: {dateOfBirth:yyyy-MM-dd}, Enter za preskok): ");
+            string dateInput;
+            do
+            {
+                dateInput = Console.ReadLine();
+                if (DateTime.TryParse(dateInput, out DateTime newDateOfBirth))
+                {
+                    if (newDateOfBirth.Year <= 2025 && newDateOfBirth <= DateTime.Today)
+                    {
+                        dateOfBirth = newDateOfBirth;
+                        break;
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("Neispravan datum! Unesi točan datum ili prekini unos s Enter-om.");
+                }
+            } while (!string.IsNullOrWhiteSpace(dateInput));
+
+            users[userId] = new Tuple<string, string, DateTime, List<int>>(firstName, lastName, dateOfBirth, user.Item4);
+            Console.WriteLine("\nKorisnik uspješno uređen!");
             waitForAnyKey();
         }
         static void printUsers()
